@@ -4,6 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sketch Party — рисуй по заданию</title>
+  <meta name="description" content="Sketch Party — игра для рисования по заданиям. Выбирай темы, рисуй на холсте, развивай мастерство и сохраняй любимые работы в галерею.">
+  <meta name="theme-color" content="#f7f5fc">
+  <link rel="canonical" href="https://agentspeed009-alt.github.io/sketch-party/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://agentspeed009-alt.github.io/sketch-party/">
+  <meta property="og:title" content="Sketch Party — рисуй по заданию">
+  <meta property="og:description" content="Игра для рисования по заданиям: выбирай тему, рисуй и развивай мастерство.">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Sketch Party",
+      "url": "https://agentspeed009-alt.github.io/sketch-party/",
+      "description": "Игра для рисования по заданиям с разными темами и уровнями сложности.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ru"
+    }
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -49,6 +70,7 @@
           <span class="header-coins" id="headerCoins">0</span>
         </button>
         <button class="support-button" id="supportBtn" type="button" title="Поддержать Sketch Party"><span aria-hidden="true">💜</span><span class="support-button-label">Поддержать</span></button>
+        <button class="gallery-button" id="galleryBtn" type="button" title="Мои сохранённые рисунки" aria-label="Открыть галерею рисунков">🖼️</button>
         <button class="export-button" id="downloadBtn">
           <svg viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
           Экспорт
@@ -234,6 +256,21 @@
         <a class="reference-source" id="referenceSource" target="_blank" rel="noopener noreferrer">Страница изображения</a>
         <a class="reference-license" id="referenceLicense" target="_blank" rel="noopener noreferrer">Условия лицензии</a>
       </div>
+    </section>
+  </div>
+  <div class="gallery-overlay" id="galleryOverlay" hidden>
+    <section class="gallery-dialog" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+      <header class="gallery-header">
+        <div>
+          <div class="challenge-eyebrow">ТВОИ РАБОТЫ · ТОЛЬКО НА ЭТОМ УСТРОЙСТВЕ</div>
+          <h2 id="galleryTitle">Галерея рисунков</h2>
+        </div>
+        <button class="reference-close" id="closeGalleryBtn" type="button" aria-label="Закрыть галерею">×</button>
+      </header>
+      <p class="gallery-status" id="galleryStatus" role="status">Работы хранятся в этом браузере и не загружаются на сервер.</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <p class="gallery-empty" id="galleryEmpty" hidden>Здесь пока пусто. Нажми «Сохранить рисунок», чтобы добавить свою первую работу.</p>
+      <button class="gallery-save-button" id="saveGalleryBtn" type="button">＋ Сохранить рисунок</button>
     </section>
   </div>
   <div class="online-overlay" id="onlineOverlay" hidden>

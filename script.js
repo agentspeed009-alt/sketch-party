@@ -59,6 +59,13 @@ const donationAmount = document.getElementById("donationAmount");
 const donationStatus = document.getElementById("donationStatus");
 const donationSetupHint = document.getElementById("donationSetupHint");
 const donationSubmitBtn = document.getElementById("donationSubmitBtn");
+const galleryBtn = document.getElementById("galleryBtn");
+const galleryOverlay = document.getElementById("galleryOverlay");
+const closeGalleryBtn = document.getElementById("closeGalleryBtn");
+const galleryStatus = document.getElementById("galleryStatus");
+const galleryGrid = document.getElementById("galleryGrid");
+const galleryEmpty = document.getElementById("galleryEmpty");
+const saveGalleryBtn = document.getElementById("saveGalleryBtn");
 const onlineOverlay = document.getElementById("onlineOverlay");
 const closeOnlineBtn = document.getElementById("closeOnlineBtn");
 const onlineNickname = document.getElementById("onlineNickname");
@@ -165,6 +172,8 @@ const BONUS_GOALS = [
 ];
 
 const STORAGE_KEY = "sketch-app-document-v1";
+const GALLERY_DATABASE = "sketch-party-gallery-v1";
+let galleryDatabasePromise = null;
 const MAX_HISTORY = 30;
 const ROUND_SECONDS = 60;
 const GAME_STORAGE_KEY = "sketch-party-progress-v1";
@@ -1653,6 +1662,246 @@ function downloadDrawing() {
   link.click();
 }
 
+function openGalleryDatabase() {
+  if (!window.indexedDB) return Promise.reject(new Error("В этом браузере недоступно локальное хранилище галереи."));
+  if (!galleryDatabasePromise) {
+    galleryDatabasePromise = new Promise((resolve, reject) => {
+      const request = window.indexedDB.open(GALLERY_DATABASE, 1);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains("artworks")) {
+          database.createObjectStore("artworks", { keyPath: "id" });
+        }
+        if (!database.objectStoreNames.contains("gallery-index")) {
+          database.createObjectStore("gallery-index", { keyPath: "id" });
+        }
+      };
+      request.onsuccess = () => {
+        request.result.onversionchange = () => request.result.close();
+        resolve(request.result);
+      };
+      request.onerror = () => reject(request.error || new Error("Не удалось открыть хранилище галереи."));
+      request.onblocked = () => reject(new Error("Хранилище галереи занято другой вкладкой. Закройте её и попробуйте снова."));
+    }).catch((error) => {
+      galleryDatabasePromise = null;
+      throw error;
+    });
+  }
+  return galleryDatabasePromise;
+}
+
+function runGalleryTransaction(storeNames, mode, operation) {
+  return openGalleryDatabase().then((database) => new Promise((resolve, reject) => {
+    const transaction = database.transaction(storeNames, mode);
+    let result;
+    try {
+      operation(transaction, (value) => { result = value; });
+    } catch (error) {
+      transaction.abort();
+      reject(error);
+      return;
+    }
+    transaction.oncomplete = () => resolve(result);
+    transaction.onerror = () => reject(transaction.error || new Error("Не удалось выполнить операцию с галереей."));
+    transaction.onabort = () => reject(transaction.error || new Error("Операция с галереей была отменена."));
+  }));
+}
+
+function createGalleryThumbnail(imageData) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onerror = () => reject(new Error("Не удалось подготовить миниатюру рисунка."));
+    image.onload = () => {
+      const thumbnailCanvas = document.createElement("canvas");
+      thumbnailCanvas.width = 360;
+      thumbnailCanvas.height = 270;
+      const thumbnailContext = thumbnailCanvas.getContext("2d");
+      if (!thumbnailContext) {
+        reject(new Error("Браузер не смог создать миниатюру рисунка."));
+        return;
+      }
+      thumbnailContext.fillStyle = "#ffffff";
+      thumbnailContext.fillRect(0, 0, thumbnailCanvas.width, thumbnailCanvas.height);
+      const scale = Math.min(thumbnailCanvas.width / image.width, thumbnailCanvas.height / image.height);
+      const width = image.width * scale;
+      const height = image.height * scale;
+      thumbnailContext.drawImage(image, (thumbnailCanvas.width - width) / 2, (thumbnailCanvas.height - height) / 2, width, height);
+      try {
+        resolve(thumbnailCanvas.toDataURL("image/jpeg", 0.78));
+      } catch (error) {
+        reject(error);
+      }
+    };
+    image.src = imageData;
+  });
+}
+
+function getGalleryEntries() {
+  return runGalleryTransaction(["gallery-index"], "readonly", (transaction, setResult) => {
+    const request = transaction.objectStore("gallery-index").getAll();
+    request.onsuccess = () => setResult(request.result);
+  });
+}
+
+function getGalleryArtwork(id) {
+  return runGalleryTransaction(["artworks"], "readonly", (transaction, setResult) => {
+    const request = transaction.objectStore("artworks").get(id);
+    request.onsuccess = () => setResult(request.result);
+  });
+}
+
+function saveGalleryArtworkRecord(artwork, entry) {
+  return runGalleryTransaction(["artworks", "gallery-index"], "readwrite", (transaction) => {
+    transaction.objectStore("artworks").put(artwork);
+    transaction.objectStore("gallery-index").put(entry);
+  });
+}
+
+function deleteGalleryArtworkRecord(id) {
+  return runGalleryTransaction(["artworks", "gallery-index"], "readwrite", (transaction) => {
+    transaction.objectStore("artworks").delete(id);
+    transaction.objectStore("gallery-index").delete(id);
+  });
+}
+
+async function renderGallery() {
+  try {
+    const entries = (await getGalleryEntries()).sort((left, right) => right.savedAt.localeCompare(left.savedAt));
+    galleryGrid.replaceChildren();
+    galleryEmpty.hidden = entries.length > 0;
+    const countCategory = new Intl.PluralRules("ru-RU").select(entries.length);
+    const artworkWord = countCategory === "one" ? "рисунок" : countCategory === "few" ? "рисунка" : "рисунков";
+    const savedWord = countCategory === "one" ? "сохранён" : "сохранено";
+    galleryStatus.textContent = `${entries.length} ${artworkWord} ${savedWord} на этом устройстве.`;
+    entries.forEach((entry) => {
+      const card = document.createElement("article");
+      card.className = "gallery-card";
+      card.dataset.artworkId = entry.id;
+      const image = document.createElement("img");
+      image.className = "gallery-thumbnail";
+      image.src = entry.thumbnail;
+      image.alt = `Миниатюра рисунка «${entry.title}»`;
+      image.loading = "lazy";
+      const details = document.createElement("div");
+      details.className = "gallery-card-details";
+      const title = document.createElement("strong");
+      title.textContent = entry.title;
+      const metadata = document.createElement("span");
+      const savedDate = new Date(entry.savedAt);
+      metadata.textContent = `${entry.prompt} · ${savedDate.toLocaleDateString("ru-RU")}`;
+      details.append(title, metadata);
+      const actions = document.createElement("div");
+      actions.className = "gallery-card-actions";
+      [
+        ["open", "Открыть"],
+        ["download", "Скачать PNG"],
+        ["delete", "Удалить"]
+      ].forEach(([action, label]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.galleryAction = action;
+        button.textContent = label;
+        actions.append(button);
+      });
+      card.append(image, details, actions);
+      galleryGrid.append(card);
+    });
+  } catch (error) {
+    console.error("Не удалось загрузить галерею рисунков:", error);
+    galleryStatus.textContent = "Не удалось загрузить галерею. Освободите место в браузере или попробуйте перезагрузить страницу.";
+    galleryEmpty.hidden = true;
+  }
+}
+
+async function saveCurrentToGallery() {
+  if (!roundHasDrawing) {
+    showMessage("Сначала нарисуй или открой изображение.");
+    return;
+  }
+  saveGalleryBtn.disabled = true;
+  galleryStatus.textContent = "Сохраняем рисунок на этом устройстве…";
+  try {
+    const image = canvas.toDataURL("image/png");
+    const thumbnail = await createGalleryThumbnail(image);
+    const entry = {
+      id: window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      title: titleInput.value.trim() || "Без названия",
+      prompt: promptTitle.textContent,
+      savedAt: new Date().toISOString(),
+      thumbnail
+    };
+    await saveGalleryArtworkRecord({ ...entry, image }, entry);
+    await renderGallery();
+    showMessage("Рисунок сохранён в галерею этого браузера.");
+  } catch (error) {
+    console.error("Не удалось сохранить рисунок в галерею:", error);
+    galleryStatus.textContent = "Не удалось сохранить рисунок. Проверьте свободное место в браузере и попробуйте снова.";
+  } finally {
+    saveGalleryBtn.disabled = false;
+  }
+}
+
+async function handleGalleryAction(event) {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("button[data-gallery-action]");
+  const card = button && button.closest(".gallery-card");
+  if (!button || !card) return;
+  const { artworkId } = card.dataset;
+  try {
+    if (button.dataset.galleryAction === "delete") {
+      if (!window.confirm("Удалить этот рисунок из галереи? Это действие нельзя отменить.")) return;
+      await deleteGalleryArtworkRecord(artworkId);
+      await renderGallery();
+      showMessage("Рисунок удалён из галереи.");
+      return;
+    }
+    const artwork = await getGalleryArtwork(artworkId);
+    if (!artwork) throw new Error("Сохранённый рисунок не найден.");
+    if (button.dataset.galleryAction === "download") {
+      const link = document.createElement("a");
+      const safeTitle = artwork.title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-").slice(0, 60) || "sketch";
+      link.download = `${safeTitle}.png`;
+      link.href = artwork.image;
+      link.click();
+      return;
+    }
+    if (button.dataset.galleryAction === "open") {
+      if (roundHasDrawing && !window.confirm("Открыть этот рисунок в редакторе? Текущий рисунок останется сохранённым в галерее, если ты уже добавил его туда.")) return;
+      if (roundHasDrawing && !persistDocument()) {
+        showMessage("Сначала экспортируй или сохрани текущий рисунок: не удалось создать его копию.");
+        return;
+      }
+      titleInput.value = artwork.title;
+      roundHasDrawing = true;
+      difficultySelect.disabled = true;
+      restoreImage(artwork.image, () => {
+        undoStack = [canvas.toDataURL("image/png")];
+        redoStack = [];
+        updateHistoryButtons();
+        persistDocument();
+        closeGallery();
+        showMessage("Рисунок открыт в редакторе.");
+      });
+    }
+  } catch (error) {
+    console.error("Не удалось выполнить действие с рисунком из галереи:", error);
+    galleryStatus.textContent = "Не удалось выполнить действие. Проверьте доступное место в браузере и попробуйте снова.";
+  }
+}
+
+function openGallery() {
+  galleryOverlay.hidden = false;
+  closeGalleryBtn.focus();
+  void renderGallery();
+}
+
+function closeGallery() {
+  galleryOverlay.hidden = true;
+  galleryBtn.focus();
+}
+
 function loadImageFile(file) {
   if (!file) return;
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
@@ -1808,6 +2057,13 @@ closeReferenceBtn.addEventListener("click", closeReference);
 referenceOverlay.addEventListener("click", (event) => {
   if (event.target === referenceOverlay) closeReference();
 });
+galleryBtn.addEventListener("click", openGallery);
+closeGalleryBtn.addEventListener("click", closeGallery);
+galleryOverlay.addEventListener("click", (event) => {
+  if (event.target === galleryOverlay) closeGallery();
+});
+saveGalleryBtn.addEventListener("click", () => { void saveCurrentToGallery(); });
+galleryGrid.addEventListener("click", (event) => { void handleGalleryAction(event); });
 difficultySelect.addEventListener("change", () => {
   if (onlineRoom) return;
   const nextDifficulty = Number(difficultySelect.value);
@@ -1876,6 +2132,7 @@ titleInput.addEventListener("change", () => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!referenceOverlay.hidden) closeReference();
+    else if (!galleryOverlay.hidden) closeGallery();
     else if (!shopOverlay.hidden) closeShop();
     else if (!donationOverlay.hidden) closeDonationDialog();
     else if (!onlineOverlay.hidden) closeOnline();

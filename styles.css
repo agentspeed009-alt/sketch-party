@@ -227,7 +227,8 @@ button {
 }
 
 .online-button,
-.support-button {
+.support-button,
+.gallery-button {
   height: 40px;
   padding: 0 10px;
   display: inline-flex;
@@ -292,6 +293,24 @@ button {
 
 .support-button:hover {
   background: #ffe4f5;
+}
+
+.gallery-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
+  color: #42634d;
+  background: #eef8f1;
+  border: 1px solid #d6ebdc;
+}
+
+.gallery-button-label {
+  display: none;
+}
+
+.gallery-button:hover {
+  background: #e2f2e7;
 }
 
 .header-coins {
@@ -1176,6 +1195,151 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
+}
+
+.gallery-overlay[hidden] {
+  display: none;
+}
+
+.gallery-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: #211938a8;
+  backdrop-filter: blur(6px);
+}
+
+.gallery-dialog {
+  position: relative;
+  width: min(820px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  padding: 26px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #ffffffbd;
+  border-radius: 22px;
+  box-shadow: 0 28px 90px #170e3280;
+  animation: card-pop 180ms ease-out;
+}
+
+.gallery-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.gallery-header .challenge-eyebrow {
+  color: #548162;
+}
+
+.gallery-header h2 {
+  margin: 8px 40px 0 0;
+  font-size: 23px;
+}
+
+.gallery-status,
+.gallery-empty {
+  color: #777084;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.gallery-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #faf9fc;
+  border: 1px solid #eeeaf5;
+  border-radius: 14px;
+}
+
+.gallery-thumbnail {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #fff;
+}
+
+.gallery-card-details {
+  display: grid;
+  gap: 4px;
+  padding: 10px 11px 6px;
+}
+
+.gallery-card-details strong {
+  overflow: hidden;
+  color: #302744;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-card-details span {
+  overflow: hidden;
+  color: #777084;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+
+.gallery-card-actions button,
+.gallery-save-button {
+  min-height: 34px;
+  padding: 0 10px;
+  color: #4b3b76;
+  background: #f1edfc;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gallery-card-actions button:hover,
+.gallery-save-button:hover {
+  background: #e8e1fa;
+}
+
+.gallery-card-actions button[data-gallery-action="delete"] {
+  color: #9a4650;
+  background: #fff0f1;
+}
+
+.gallery-card-actions button[data-gallery-action="delete"]:hover {
+  background: #ffe2e5;
+}
+
+.gallery-save-button {
+  min-height: 40px;
+  color: #fff;
+  background: linear-gradient(135deg, #5c986b, #438454);
+  font-size: 13px;
+}
+
+.gallery-save-button:hover {
+  background: #367447;
+}
+
+.gallery-save-button:disabled {
+  cursor: wait;
+  opacity: .65;
 }
 
 .reference-source,
@@ -2326,7 +2490,8 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .online-button,
-  .support-button {
+  .support-button,
+  .gallery-button {
     width: 34px;
     height: 36px;
     padding: 0;
@@ -2334,7 +2499,8 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .online-button-label,
-  .support-button-label {
+  .support-button-label,
+  .gallery-button-label {
     display: none;
   }
 
@@ -2513,7 +2679,8 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .online-button,
-  .support-button {
+  .support-button,
+  .gallery-button {
     width: 30px;
     height: 34px;
   }
@@ -2554,6 +2721,20 @@ input[type="range"]::-moz-range-thumb {
 
   .export-button svg {
     width: 17px;
+  }
+
+  .gallery-overlay {
+    padding: 10px;
+  }
+
+  .gallery-dialog {
+    max-height: calc(100vh - 20px);
+    padding: 20px 16px;
+    border-radius: 17px;
+  }
+
+  .gallery-header h2 {
+    font-size: 20px;
   }
 
   .shop-overlay {

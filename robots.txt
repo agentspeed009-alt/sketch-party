@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://agentspeed009-alt.github.io/sketch-party/sitemap.xml
