@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch Party — рисуй по заданию</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M7.2 16.8 16.6 7.4a2.1 2.1 0 0 1 3 3l-9.4 9.4-4.1 1.1 1.1-4.1Z"></path>
+            <path d="m14.8 9.2 3 3"></path>
+          </svg>
+        </div>
+        <span>Sketch Party</span>
+      </div>
+
+      <label class="document-name" aria-label="Название рисунка">
+        <input id="documentTitle" value="Без названия" maxlength="60" aria-label="Название рисунка">
+        <span class="saved-dot" title="Изменения сохранены"></span>
+      </label>
+
+      <div class="header-actions">
+        <button class="icon-button" id="undoBtn" title="Отменить" aria-label="Отменить">
+          <svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"></path><path d="M5 12h8a6 6 0 0 1 6 6"></path></svg>
+        </button>
+        <button class="icon-button" id="redoBtn" title="Повторить" aria-label="Повторить">
+          <svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"></path><path d="M19 12h-8a6 6 0 0 0-6 6"></path></svg>
+        </button>
+        <button class="open-button" id="openBtn" title="Открыть изображение">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"></path><path d="M12 11v6m-3-3 3 3 3-3"></path></svg>
+          Открыть
+        </button>
+        <button class="new-round-button" id="newRoundBtn" title="Получить новое задание">
+          Новая тема
+        </button>
+        <button class="online-button" id="openOnlineBtn" type="button" title="Играть с друзьями онлайн"><span aria-hidden="true">🌐</span><span class="online-button-label">Онлайн</span></button>
+        <div class="global-player-count" aria-label="Игроков онлайн по всему миру">
+          <span class="global-player-dot" aria-hidden="true"></span>
+          <strong id="globalPlayerCount">—</strong>
+          <span class="global-player-label">в игре</span>
+        </div>
+        <button class="shop-button" id="shopBtn" title="Открыть магазин">
+          <span aria-hidden="true">🛍️</span><span class="shop-button-label">Магазин</span>
+          <span class="header-coins" id="headerCoins">0</span>
+        </button>
+        <button class="support-button" id="supportBtn" type="button" title="Поддержать Sketch Party"><span aria-hidden="true">💜</span><span class="support-button-label">Поддержать</span></button>
+        <button class="export-button" id="downloadBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+          Экспорт
+        </button>
+      </div>
+    </header>
+    <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+    <section class="workspace">
+      <aside class="toolbar" aria-label="Инструменты рисования">
+        <button class="tool-button active" data-tool="brush" title="Кисть" aria-label="Кисть">
+          <svg viewBox="0 0 24 24"><path d="M14.7 5.3a3.5 3.5 0 0 1 5 5L10.6 19.4a3.5 3.5 0 0 1-5-5l9.1-9.1Z"></path><path d="M6.5 15.5 9 18"></path></svg>
+        </button>
+        <button class="tool-button" data-tool="pencil" title="Карандаш" aria-label="Карандаш">
+          <svg viewBox="0 0 24 24"><path d="m4 20 4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"></path><path d="m14.7 6.3 3 3"></path><path d="m4 20 1.1-4"></path></svg>
+        </button>
+        <button class="tool-button" data-tool="highlighter" title="Маркер" aria-label="Маркер">
+          <svg viewBox="0 0 24 24"><path d="m5 15 9.5-9.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 18H5v-3Z"></path><path d="m12 8 4 4"></path><path d="M4 21h15"></path></svg>
+        </button>
+        <button class="tool-button" data-tool="eraser" title="Ластик" aria-label="Ластик">
+          <svg viewBox="0 0 24 24"><path d="m7.2 17.8-2.5-2.5a2.1 2.1 0 0 1 0-3L12.1 5a2.1 2.1 0 0 1 3 0l4.2 4.2a2.1 2.1 0 0 1 0 3l-6.2 6.2H7.2Z"></path><path d="m8.5 11.5 4.8 4.8"></path></svg>
+        </button>
+        <button class="tool-button" data-tool="stamp" id="stampToolBtn" title="Штамп" aria-label="Штамп" disabled>
+          <svg viewBox="0 0 24 24"><path d="m12 3 2.3 5.2 5.7.5-4.3 3.8 1.3 5.5L12 15.1l-5 2.9 1.3-5.5L4 8.7l5.7-.5L12 3Z"></path><path d="M5 21h14"></path></svg>
+        </button>
+        <button class="tool-button" id="clearBtn" title="Очистить холст" aria-label="Очистить холст">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="m7 7 1 13h8l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>
+        </button>
+      </aside>
+
+      <div class="studio-area">
+        <section class="challenge-card">
+          <div class="challenge-copy">
+            <div class="challenge-eyebrow"><span class="sparkle">✦</span> ЗАДАНИЕ РАУНДА</div>
+            <div class="challenge-prompt">
+              <span class="prompt-emoji" id="promptEmoji" aria-hidden="true">🚀</span>
+              <div>
+                <label class="difficulty-picker" for="difficultySelect">
+                  Сложность
+                  <select id="difficultySelect" aria-label="Уровень сложности">
+                    <option value="1">1 · Начинающий</option>
+                    <option value="2">2 · Уверенный</option>
+                    <option value="3">3 · Мастер</option>
+                  </select>
+                </label>
+                <h1 id="promptTitle" aria-live="polite">Нарисуй космического кота</h1>
+                <p id="promptHint">Добавь шлем, звёзды и что-нибудь неожиданное</p>
+                <button class="reference-button" id="referenceBtn" type="button">🖼️ Показать образец</button>
+                <div class="bonus-goals" id="bonusGoals" aria-label="Бонусные цели раунда">
+                  <span class="bonus-goals-heading" id="bonusGoalsHeading">Бонусы: 0/3 · +5 🪙 за каждую</span>
+                  <div class="bonus-goals-list" id="bonusGoalsList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="challenge-controls">
+            <div class="timer-card" id="timerCard" role="timer" aria-label="Оставшееся время">
+              <span class="timer-label">ВРЕМЯ</span>
+              <strong id="timerDisplay" aria-live="off">01:00</strong>
+            </div>
+            <button class="finish-round-button" id="finishRoundBtn">Готово!</button>
+          </div>
+        </section>
+        <div class="canvas-stage">
+          <canvas id="drawingCanvas" aria-label="Холст для рисования"></canvas>
+          <div class="drawing-cursor" id="drawingCursor" aria-hidden="true" hidden>
+            <span class="drawing-cursor-tool"></span>
+            <span class="drawing-cursor-ring"></span>
+            <span class="drawing-cursor-badge">
+              <span class="drawing-cursor-icon"></span>
+              <span class="drawing-cursor-label"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="properties-panel">
+        <section class="panel-section">
+          <h2>Цвет</h2>
+          <div class="color-grid" id="colorGrid">
+            <button class="color-swatch active" data-color="#202124" style="--swatch:#202124" aria-label="Черный"></button>
+            <button class="color-swatch" data-color="#ef4444" style="--swatch:#ef4444" aria-label="Красный"></button>
+            <button class="color-swatch" data-color="#f97316" style="--swatch:#f97316" aria-label="Оранжевый"></button>
+            <button class="color-swatch" data-color="#facc15" style="--swatch:#facc15" aria-label="Желтый"></button>
+            <button class="color-swatch" data-color="#22c55e" style="--swatch:#22c55e" aria-label="Зеленый"></button>
+            <button class="color-swatch" data-color="#14b8a6" style="--swatch:#14b8a6" aria-label="Бирюзовый"></button>
+            <button class="color-swatch" data-color="#3b82f6" style="--swatch:#3b82f6" aria-label="Синий"></button>
+            <button class="color-swatch" data-color="#8b5cf6" style="--swatch:#8b5cf6" aria-label="Фиолетовый"></button>
+            <button class="color-swatch" data-color="#ec4899" style="--swatch:#ec4899" aria-label="Розовый"></button>
+            <label class="custom-color" title="Свой цвет">
+              <input type="color" id="customColor" value="#202124" aria-label="Выбрать свой цвет">
+              <span>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-section size-section">
+          <div class="section-heading">
+            <h2>Толщина</h2>
+            <output id="sizeOutput">6 px</output>
+          </div>
+          <div class="size-control">
+            <span class="size-dot small"></span>
+            <input type="range" id="sizeSlider" min="1" max="40" value="6" aria-label="Толщина линии">
+            <span class="size-dot large"></span>
+          </div>
+        </section>
+
+        <section class="panel-section opacity-section">
+          <div class="section-heading">
+            <h2>Непрозрачность</h2>
+            <output id="opacityOutput">100%</output>
+          </div>
+          <input type="range" id="opacitySlider" min="10" max="100" value="100" aria-label="Непрозрачность">
+        </section>
+        <section class="panel-section game-stats">
+          <div class="stats-heading"><span class="stats-icon">✦</span><h2>ТВОЙ ПРОГРЕСС</h2></div>
+          <div class="stats-row"><span>🪙 Монеты</span><strong id="coinDisplay">0</strong></div>
+          <div class="stats-row"><span>⭐ Очки</span><strong id="scoreDisplay">0</strong></div>
+          <div class="stats-row"><span>🔥 Серия</span><strong id="streakDisplay">0</strong></div>
+          <div class="level-track"><span id="levelLabel">Уровень 1</span><span id="xpLabel">0 / 100 XP</span></div>
+          <div class="level-bar"><span id="xpBar"></span></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+  <div class="shop-overlay" id="shopOverlay" hidden>
+    <section class="shop-dialog" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+      <header class="shop-header">
+        <div>
+          <div class="challenge-eyebrow">МАГАЗИН ХУДОЖНИКА</div>
+          <h2 id="shopTitle">Добавь красок ✨</h2>
+          <p>Покупай за монеты, которые получаешь за раунды.</p>
+        </div>
+        <div class="shop-header-actions">
+          <div class="shop-wallet">🪙 <strong id="shopCoins">0</strong></div>
+          <div class="shop-wallet premium-wallet"><span class="gem-coin-icon" aria-hidden="true">💎</span><strong id="premiumCoinBalance">0</strong></div>
+          <button type="button" class="shop-close" id="closeShopBtn" aria-label="Закрыть магазин">×</button>
+        </div>
+      </header>
+      <section class="premium-pack" aria-labelledby="premiumPackTitle">
+        <div>
+          <span class="premium-pack-badge">КРИСТАЛЛЫ SKETCH PARTY</span>
+          <h3 id="premiumPackTitle">Кристаллы художника · 200</h3>
+          <p>Разовая цена: <strong>$1.50 USD</strong>. Оплата и выдача монет пока отключены — PayPal-магазин ещё не настроен.</p>
+        </div>
+        <div class="premium-pack-gem" aria-label="200 премиум-кристаллов">💎</div>
+        <button type="button" class="premium-pack-button" id="buyPremiumCoinsBtn" disabled>Скоро</button>
+      </section>
+      <div class="shop-categories" role="tablist" aria-label="Категории товаров">
+        <button type="button" class="shop-tab active" data-shop-category="all" role="tab" aria-selected="true">Всё</button>
+        <button type="button" class="shop-tab" data-shop-category="palette" role="tab" aria-selected="false">Палитры</button>
+        <button type="button" class="shop-tab" data-shop-category="brush" role="tab" aria-selected="false">Кисти</button>
+        <button type="button" class="shop-tab" data-shop-category="skin" role="tab" aria-selected="false">Скины</button>
+        <button type="button" class="shop-tab" data-shop-category="stamp" role="tab" aria-selected="false">Стикеры</button>
+        <button type="button" class="shop-tab" data-shop-category="scene" role="tab" aria-selected="false">Сцены</button>
+        <button type="button" class="shop-tab" data-shop-category="frame" role="tab" aria-selected="false">Рамки</button>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <p class="shop-footnote">🪙 зарабатываются в раундах. 💎 — премиум-кристаллы; за превосходный рисунок можно получить бонусные 💎, но пока их нельзя потратить. Покупка премиум-предметов и кристаллов отключена до подключения безопасной серверной оплаты.</p>
+    </section>
+  </div>
+  <div class="round-overlay" id="roundOverlay" hidden>
+    <section class="round-dialog" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+      <div class="result-confetti" aria-hidden="true">✦</div>
+      <div class="challenge-eyebrow">РАУНД ЗАВЕРШЁН</div>
+      <h2 id="reviewTitle">Раунд пройден!</h2>
+      <p class="review-prompt" id="reviewPrompt"></p>
+      <p class="review-hint" id="reviewHint">Награда зависит от уровня, оставшегося времени и бонусных целей.</p>
+      <button class="claim-score-button" id="claimScoreBtn">Забрать награду</button>
+    </section>
+  </div>
+  <div class="reference-overlay" id="referenceOverlay" hidden>
+    <section class="reference-dialog" role="dialog" aria-modal="true" aria-labelledby="referenceTitle">
+      <button class="reference-close" id="closeReferenceBtn" type="button" aria-label="Закрыть образец">×</button>
+      <div class="challenge-eyebrow">ОБРАЗЕЦ · УРОВЕНЬ <span id="referenceLevel"></span></div>
+      <h2 id="referenceTitle">Пример для рисования</h2>
+      <img class="reference-image" id="referenceImage" alt="">
+      <p class="reference-credit" id="referenceCredit"></p>
+      <div class="reference-links">
+        <a class="reference-source" id="referenceSource" target="_blank" rel="noopener noreferrer">Страница изображения</a>
+        <a class="reference-license" id="referenceLicense" target="_blank" rel="noopener noreferrer">Условия лицензии</a>
+      </div>
+    </section>
+  </div>
+  <div class="online-overlay" id="onlineOverlay" hidden>
+    <section class="online-dialog" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
+      <header class="online-header">
+        <div>
+          <div class="challenge-eyebrow">ИГРАЙ С ДРУЗЬЯМИ</div>
+          <h2 id="onlineTitle">Онлайн-комната 🎨</h2>
+          <p>Создай комнату или введи код друга. До 8 игроков.</p>
+        </div>
+        <button type="button" class="shop-close" id="closeOnlineBtn" aria-label="Закрыть онлайн">×</button>
+      </header>
+      <div class="online-content">
+        <label class="online-field">Твоё имя
+          <input id="onlineNickname" maxlength="18" minlength="2" autocomplete="nickname" value="Художник">
+        </label>
+        <div class="online-room-actions" id="onlineRoomActions">
+          <button type="button" class="online-primary" id="createRoomBtn">Создать комнату</button>
+          <label class="online-field">Код комнаты
+            <input id="roomCodeInput" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="Например, 482193">
+          </label>
+          <button type="button" class="online-secondary" id="joinRoomBtn">Присоединиться</button>
+        </div>
+        <p class="online-status" id="onlineStatus" role="status">Подключение настраивается.</p>
+        <section class="online-lobby" id="onlineLobby" hidden>
+          <div class="online-room-code">Код для друзей: <strong id="activeRoomCode"></strong></div>
+          <p class="online-room-hint" id="onlineRoomHint"></p>
+          <h3>Игроки <span id="onlinePlayerCount">0/8</span></h3>
+          <ul class="online-player-list" id="onlinePlayerList"></ul>
+          <div class="online-gallery" id="onlineGallery"></div>
+          <div class="online-lobby-actions">
+            <button type="button" class="online-primary" id="startRoomBtn" hidden>Начать общий раунд</button>
+            <button type="button" class="online-secondary" id="leaveRoomBtn">Выйти из комнаты</button>
+          </div>
+          <p class="online-ai-note">Онлайн-рисунки пока не оцениваются ИИ, поэтому за них не начисляются XP или монеты. Локальная оценка используется только в одиночном режиме.</p>
+        </section>
+      </div>
+    </section>
+  </div>
+  <div class="donation-overlay" id="donationOverlay" hidden>
+    <section class="donation-dialog" role="dialog" aria-modal="true" aria-labelledby="donationTitle">
+      <button class="reference-close" id="closeDonationBtn" type="button" aria-label="Закрыть окно поддержки">×</button>
+      <div class="challenge-eyebrow">ПОДДЕРЖКА ПРОЕКТА</div>
+      <h2 id="donationTitle">Укажи любую сумму 💜</h2>
+      <p class="donation-description">Пожертвование добровольное. Сумма будет передана PayPal в USD; конвертация в валюту страны зависит от PayPal.</p>
+      <p class="donation-setup-hint" id="donationSetupHint"></p>
+      <div class="donation-config-example">
+        Открой файл <code>config.js</code> и замени пустое значение:
+        <code>paypalDonateUrl: "https://paypal.me/YourPayPalName"</code>
+        на свою настоящую ссылку PayPal.Me.
+      </div>
+      <div class="donation-presets" aria-label="Быстрый выбор суммы">
+        <button type="button" data-donation-amount="2">$2</button>
+        <button type="button" data-donation-amount="5">$5</button>
+        <button type="button" data-donation-amount="10">$10</button>
+        <button type="button" data-donation-amount="25">$25</button>
+      </div>
+      <label class="donation-amount-label" for="donationAmount">Своя сумма, USD</label>
+      <div class="donation-amount-wrap">
+        <span aria-hidden="true">$</span>
+        <input id="donationAmount" type="number" min="1" max="1000" step="0.01" value="5" inputmode="decimal">
+        <span>USD</span>
+      </div>
+      <p class="donation-status" id="donationStatus" role="status">Минимум $1.00, максимум $1,000.00 за один платёж.</p>
+      <button class="donation-submit" id="donationSubmitBtn" type="button">Продолжить в PayPal</button>
+      <p class="donation-footnote">Платёж проходит на сайте PayPal. Sketch Party не получает и не хранит данные карты.</p>
+    </section>
+  </div>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
